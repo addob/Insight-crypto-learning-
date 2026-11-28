@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { computeUnlockedDay, hasActiveAccess, TOTAL_DAYS } from "@/lib/access";
 import CourseRoadmap from "@/components/CourseRoadmap";
 import ManageBillingButton from "@/components/ManageBillingButton";
+import { SALE_ACTIVE, currentPrice, formatGBP } from "@/lib/pricing";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
@@ -57,7 +58,9 @@ export default async function DashboardPage() {
               You&rsquo;re on the free preview — Days 1–2 only.
             </p>
             <p className="mt-1 text-sm text-muted">
-              Enrol for £5/month or a one-off £50 to unlock all 60 days.
+              {SALE_ACTIVE
+                ? `January Sale: enrol for ${formatGBP(currentPrice("monthly"))}/month or a one-off ${formatGBP(currentPrice("onetime"))} to unlock all 60 days.`
+                : "Enrol for £5/month or a one-off £50 to unlock all 60 days."}
             </p>
           </div>
           <Link href="/pricing" className="btn-primary whitespace-nowrap">

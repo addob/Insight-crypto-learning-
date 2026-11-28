@@ -10,6 +10,7 @@ import { canAccessDay, hasActiveAccess, TOTAL_DAYS } from "@/lib/access";
 import { dayUrlSlug, parseDaySlug } from "@/lib/slug";
 import QuizForm from "@/components/QuizForm";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import { SALE_ACTIVE, currentPrice, formatGBP } from "@/lib/pricing";
 
 /** Best-effort match against the glossary so a term already written for a
  *  lesson can also link to its full glossary entry — no guessing beyond an
@@ -246,6 +247,9 @@ function DayTeaser({
 }) {
   const isFreeDay = day <= 2;
   const needsPreviousQuiz = loggedIn && (isFreeDay || hasSubscription);
+  const pricingBlurb = SALE_ACTIVE
+    ? `January Sale: ${formatGBP(currentPrice("monthly"))}/month or a one-off ${formatGBP(currentPrice("onetime"))} unlocks all 60 days.`
+    : "£5/month or a one-off £50 unlocks all 60 days.";
   const cta = !loggedIn
     ? {
         href: "/signup",
@@ -253,7 +257,7 @@ function DayTeaser({
       }
     : needsPreviousQuiz
       ? { href: `/course/${dayUrlSlug(day - 1, getCourseDay(day - 1)?.title ?? "")}`, label: `Pass Day ${day - 1}'s quiz to unlock this day` }
-      : { href: "/pricing", label: "Subscribe to unlock this day" };
+      : { href: "/pricing", label: SALE_ACTIVE ? "Subscribe — 50% off" : "Subscribe to unlock this day" };
 
   return (
     <div className="container-page max-w-3xl py-12">
@@ -304,10 +308,10 @@ function DayTeaser({
             {!loggedIn
               ? isFreeDay
                 ? "Create a free account to read the full lesson and take the quiz."
-                : "£5/month or a one-off £50 unlocks all 60 days."
+                : pricingBlurb
               : needsPreviousQuiz
                 ? "Head back to the previous day to review the lesson and retake the quiz."
-                : "£5/month or a one-off £50 unlocks all 60 days."}
+                : pricingBlurb}
           </p>
         </div>
         <Link href={cta.href} className="btn-primary whitespace-nowrap">

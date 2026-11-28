@@ -125,9 +125,31 @@ Set these in your hosting provider (e.g. Vercel project settings) and point
 | `NEXTAUTH_URL` | `https://insightcryptolearning.com` |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | From Stripe |
 | `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_ONETIME` | From Stripe |
+| `STRIPE_PRICE_MONTHLY_SALE` / `STRIPE_PRICE_ONETIME_SALE` | From Stripe — 50%-off equivalents, only needed while a sale is on (see below) |
 | `NEXT_PUBLIC_SITE_URL` | `https://insightcryptolearning.com` |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | `clarity@insightcryptolearning.com` |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | `447957458795` (international format, no `+`) |
+| `NEXT_PUBLIC_SALE_ACTIVE` | `"true"` to turn on the site-wide sale, `"false"`/unset otherwise |
+
+#### Running a site-wide sale
+
+`src/lib/pricing.ts` holds the sale toggle and discounted amounts (currently
+50% off, in `PRICING`). To run one:
+
+1. In Stripe Dashboard → Product catalogue, add a second Price to each
+   existing Product (same Product, new Price) at the discounted amount —
+   don't create new Products.
+2. Set `STRIPE_PRICE_MONTHLY_SALE` / `STRIPE_PRICE_ONETIME_SALE` to those new
+   Price IDs in Vercel's environment variables.
+3. Set `NEXT_PUBLIC_SALE_ACTIVE="true"` and redeploy. Pricing throughout the
+   site (pricing page, homepage, dashboard, course-day teasers) switches to
+   the sale price automatically, and checkout starts using the sale Price
+   IDs.
+4. To end the sale, set `NEXT_PUBLIC_SALE_ACTIVE="false"` and redeploy.
+   Existing subscribers who joined during the sale keep their discounted
+   Stripe subscription price for as long as they stay subscribed — Stripe
+   subscriptions keep the price they were created with regardless of this
+   flag. Only new checkouts return to the regular price.
 
 ### 4. Deploying to Vercel
 

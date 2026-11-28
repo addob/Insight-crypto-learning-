@@ -4,6 +4,14 @@ import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  SALE_ACTIVE,
+  SALE_LABEL,
+  SALE_PERCENT_OFF,
+  PRICING,
+  currentPrice,
+  formatGBP,
+} from "@/lib/pricing";
 
 const features = [
   "All 60 days of structured lessons",
@@ -52,6 +60,11 @@ export default function PricingPage() {
   return (
     <div className="container-page py-16">
       <div className="mx-auto max-w-2xl text-center">
+        {SALE_ACTIVE && (
+          <span className="mb-4 inline-block rounded-full border border-gold/40 bg-gold/10 px-4 py-1 text-sm font-semibold text-gold">
+            {SALE_LABEL} — {SALE_PERCENT_OFF}% off, stays discounted for the life of your plan
+          </span>
+        )}
         <h1 className="text-4xl font-extrabold">Simple, honest pricing</h1>
         <p className="mt-4 text-muted">
           Two ways to enrol in the full 60-day course. No hidden fees, cancel
@@ -68,10 +81,20 @@ export default function PricingPage() {
       <div className="mx-auto mt-12 grid max-w-3xl gap-6 md:grid-cols-2">
         <div className="card flex flex-col p-8">
           <h2 className="text-lg font-semibold text-muted">Monthly</h2>
-          <p className="mt-2 text-4xl font-extrabold">
-            £5<span className="text-lg font-medium text-muted">/month</span>
+          <p className="mt-2 flex items-baseline gap-2 text-4xl font-extrabold">
+            {SALE_ACTIVE && (
+              <span className="text-xl font-medium text-muted line-through">
+                {formatGBP(PRICING.monthly.regular)}
+              </span>
+            )}
+            {formatGBP(currentPrice("monthly"))}
+            <span className="text-lg font-medium text-muted">/month</span>
           </p>
-          <p className="mt-2 text-sm text-muted">Cancel anytime. No contract.</p>
+          <p className="mt-2 text-sm text-muted">
+            {SALE_ACTIVE
+              ? "Cancel anytime. Price locked in for as long as you stay subscribed."
+              : "Cancel anytime. No contract."}
+          </p>
           <ul className="mt-6 flex-1 space-y-3 text-sm">
             {features.map((f) => (
               <li key={f} className="flex gap-2">
@@ -94,7 +117,14 @@ export default function PricingPage() {
             BEST VALUE
           </span>
           <h2 className="text-lg font-semibold text-muted">One-off payment</h2>
-          <p className="mt-2 text-4xl font-extrabold">£50</p>
+          <p className="mt-2 flex items-baseline gap-2 text-4xl font-extrabold">
+            {SALE_ACTIVE && (
+              <span className="text-xl font-medium text-muted line-through">
+                {formatGBP(PRICING.onetime.regular)}
+              </span>
+            )}
+            {formatGBP(currentPrice("onetime"))}
+          </p>
           <p className="mt-2 text-sm text-muted">Pay once, keep access. No recurring charge.</p>
           <ul className="mt-6 flex-1 space-y-3 text-sm">
             {features.map((f) => (
@@ -109,7 +139,9 @@ export default function PricingPage() {
             disabled={loadingPlan !== null}
             className="btn-primary mt-8 w-full text-center"
           >
-            {loadingPlan === "onetime" ? "Redirecting…" : "Pay once, £50"}
+            {loadingPlan === "onetime"
+              ? "Redirecting…"
+              : `Pay once, ${formatGBP(currentPrice("onetime"))}`}
           </button>
         </div>
       </div>

@@ -2,6 +2,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { courseDays, WEEK_TITLES } from "@/data/curriculum";
 import { TOTAL_DAYS } from "@/lib/access";
+import { SALE_ACTIVE, SALE_LABEL, currentPrice, formatGBP } from "@/lib/pricing";
+
+const monthlyPrice = formatGBP(currentPrice("monthly"));
+const onetimePrice = formatGBP(currentPrice("onetime"));
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://insightcryptolearning.com";
 
@@ -25,7 +29,7 @@ const faqs = [
   },
   {
     q: "What's the difference between the monthly and one-off plans?",
-    a: "The monthly plan is £5/month, cancel anytime. The one-off plan is a single £50 payment for ongoing access without a recurring charge. Both unlock the same 60-day course.",
+    a: `The monthly plan is ${monthlyPrice}/month, cancel anytime. The one-off plan is a single ${onetimePrice} payment for ongoing access without a recurring charge. Both unlock the same 60-day course.`,
   },
   {
     q: "Can I try before I pay?",
@@ -110,6 +114,11 @@ export default function HomePage() {
               DeFi, NFTs, and risk management — with a quiz every single day
               to prove you've actually learned it before you move on.
             </p>
+            {SALE_ACTIVE && (
+              <p className="mt-5 inline-block rounded-full border border-gold/40 bg-gold/10 px-4 py-1 text-sm font-semibold text-gold">
+                {SALE_LABEL} — 50% off, locked in for the life of your plan
+              </p>
+            )}
             <div className="mt-8 flex flex-wrap gap-4">
               <Link href="/signup" className="btn-primary">
                 Start free — Days 1 &amp; 2
@@ -119,7 +128,7 @@ export default function HomePage() {
               </Link>
             </div>
             <p className="mt-4 text-sm text-muted">
-              £5/month or a one-off £50 &middot; No card needed to preview Days 1–2
+              {monthlyPrice}/month or a one-off {onetimePrice} &middot; No card needed to preview Days 1–2
             </p>
           </div>
 
@@ -165,8 +174,8 @@ export default function HomePage() {
             required to progress
           </div>
           <div>
-            <p className="text-2xl font-extrabold text-white">£5</p>
-            per month, or £50 once
+            <p className="text-2xl font-extrabold text-white">{monthlyPrice}</p>
+            per month, or {onetimePrice} once
           </div>
         </div>
       </section>
@@ -211,9 +220,11 @@ export default function HomePage() {
       {/* Pricing teaser */}
       <section className="border-y border-border bg-panel">
         <div className="container-page py-16 text-center">
-          <h2 className="text-3xl font-extrabold">Enrol for less than a coffee a week</h2>
+          <h2 className="text-3xl font-extrabold">
+            {SALE_ACTIVE ? `${SALE_LABEL}: enrol for even less` : "Enrol for less than a coffee a week"}
+          </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted">
-            £5 a month, cancel anytime — or pay £50 once and you're set.
+            {monthlyPrice} a month, cancel anytime — or pay {onetimePrice} once and you're set.
             Either way, you get every one of the 60 days, all 600 quiz
             questions, and your own progress dashboard.
           </p>

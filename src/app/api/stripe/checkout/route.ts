@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { checkoutIntegrationIdentifier, getStripe, isStripeConfigured } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
+import { SALE_ACTIVE } from "@/lib/pricing";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -61,8 +62,21 @@ export async function POST(req: Request) {
       });
     }
 
-    const priceId =
-      plan === "onetime" ? process.env.STRIPE_PRICE_ONETIME : process.env.STRIPE_PRICE_MONTHLY;
+    const priceId = SALE_ACTIVE
+      ? plan === "onetime"
+        ? process.env.STRIPE_PRICE_ONETIME_SALE
+        : process.env.STRIPE_PRICE_MONTHLY_SALE
+      : plan === "onetime"
+        ? process.env.STRIPE_PRICE_ONETIME
+        : process.env.STRIPE_PRICE_MONTHLY;
+
+    if (!priceId) {
+      console.error("[stripe:checkout] missing sale price env var", { plan, saleActive: SALE_ACTIVE });
+      return NextResponse.json(
+        { error: "Something went wrong starting checkout. Please try again." },
+        { status: 503 }
+      );
+    }
 
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: plan === "onetime" ? "payment" : "subscription",
@@ -74,9 +88,11 @@ export async function POST(req: Request) {
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${siteUrl}/dashboard?checkout=success`,
       cancel_url: `${siteUrl}/pricing?checkout=cancelled`,
-      metadata: { userId: user.id, plan },
+      metadata: { userId: user.id, plan, ...(SALE_ACTIVE ? { sale: "true" } : {}) },
       subscription_data:
-        plan === "monthly" ? { metadata: { userId: user.id, plan } } : undefined,
+        plan === "monthly"
+          ? { metadata: { userId: user.id, plan, ...(SALE_ACTIVE ? { sale: "true" } : {}) } }
+          : undefined,
       integration_identifier: checkoutIntegrationIdentifier("insight-crypto-learning"),
       // Managed Payments (on by default for new Stripe accounts) requires
       // every product to carry an eligible tax code, which ours don't yet.
